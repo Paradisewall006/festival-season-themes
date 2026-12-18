@@ -2,8 +2,8 @@
   "name": "festival-season-themes",
   "publisher": "festival-themes-dev",
   "displayName": "Festival & Season Themes",
-  "description": "Your editor dresses up for every festival and season: automatic color themes with snow, fireworks, hearts, lanterns, cherry blossoms and falling leaves. Includes Chinese and Japanese festivals.",
-  "version": "1.5.3",
+  "description": "Your editor dresses up for every festival and season: automatic color themes with snow, fireworks, hearts, lanterns, cherry blossoms and falling leaves. 20 festivals from around the world, plus your own birthdays and events.",
+  "version": "1.7.0",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/Paradisewall006/festival-season-themes.git" },
   "homepage": "https://github.com/Paradisewall006/festival-season-themes#readme",
@@ -12,14 +12,18 @@
   "galleryBanner": { "color": "#0f1a14", "theme": "dark" },
   "engines": { "vscode": "^1.80.0" },
   "categories": ["Themes", "Other"],
-  "keywords": ["christmas", "halloween", "new year", "seasons", "snow", "festival", "holiday", "dark theme", "chinese new year", "mid-autumn", "hanami", "fireworks", "japan"],
+  "keywords": ["christmas", "halloween", "new year", "seasons", "snow", "festival", "holiday", "dark theme", "chinese new year", "mid-autumn", "hanami", "fireworks", "japan", "diwali", "holi", "easter", "birthday", "countdown"],
   "main": "./extension.js",
   "activationEvents": ["onStartupFinished"],
   "capabilities": { "untrustedWorkspaces": { "supported": true } },
   "contributes": {
     "commands": [
       { "command": "festivalThemes.pick", "title": "Pick a Theme", "category": "Festival Themes" },
+      { "command": "festivalThemes.calendar", "title": "Festival Calendar", "category": "Festival Themes" },
+      { "command": "festivalThemes.surprise", "title": "Surprise Me (Random Theme)", "category": "Festival Themes" },
+      { "command": "festivalThemes.addEvent", "title": "Add Your Own Event (Birthday, Anniversary…)", "category": "Festival Themes" },
       { "command": "festivalThemes.chooseSeasons", "title": "Choose Seasons (Northern / Southern Hemisphere)", "category": "Festival Themes" },
+      { "command": "festivalThemes.effectAmount", "title": "Effect Amount (Few / Normal / Lots)", "category": "Festival Themes" },
       { "command": "festivalThemes.toggleEffects", "title": "Toggle Effects", "category": "Festival Themes" },
       { "command": "festivalThemes.stop", "title": "Stop Automatic Themes", "category": "Festival Themes" }
     ],
@@ -38,6 +42,38 @@
           "default": "auto",
           "description": "Which seasons to follow when no festival is on."
         },
+        "festivalThemes.customEvents": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Your own yearly events, like birthdays. They get a theme and effect, a countdown and a greeting, just like festivals. The easy way to add one: run **Festival Themes: Add Your Own Event**.\n\nExample: `{ \"name\": \"My Birthday\", \"date\": \"07-15\", \"emoji\": \"🎂\", \"look\": \"newyear\", \"daysBefore\": 3 }`",
+          "items": {
+            "type": "object",
+            "required": ["name", "date"],
+            "properties": {
+              "name": { "type": "string", "description": "Event name, e.g. My Birthday" },
+              "date": { "type": "string", "pattern": "^\\s*\\d{1,2}\\s*[-/]\\s*\\d{1,2}\\s*$", "patternErrorMessage": "Use month-day, e.g. 07-15", "description": "Month-day, e.g. 07-15 for July 15" },
+              "emoji": { "type": "string", "default": "🎉" },
+              "greeting": { "type": "string", "description": "Message on the day. Default: Today is <name>! 🎉" },
+              "look": {
+                "type": "string", "default": "newyear", "description": "Which festival or season theme and effect to use",
+                "enum": ["newyear", "cny", "lantern", "valentine", "holi", "piday", "stpatrick", "songkran", "easter", "hanami", "dragonboat", "tanabata", "hanabi", "programmers", "midautumn", "loykrathong", "diwali", "halloween", "thanksgiving", "christmas", "spring", "summer", "autumn", "winter"]
+              },
+              "daysBefore": { "type": "integer", "minimum": 0, "maximum": 60, "default": 0, "description": "Start the theme this many days before" },
+              "daysAfter": { "type": "integer", "minimum": 0, "maximum": 60, "default": 0, "description": "Keep the theme this many days after" }
+            }
+          }
+        },
+        "festivalThemes.effectAmount": {
+          "type": "string", "enum": ["few", "normal", "lots"], "default": "normal",
+          "enumDescriptions": ["Half as many snowflakes, petals and sparks", "The usual amount", "About 70% more"],
+          "description": "How many snowflakes, petals, fireworks and so on to show."
+        },
+        "festivalThemes.greetings": { "type": "boolean", "default": true, "description": "Show a small greeting (like \"🎄 Merry Christmas!\") once on the main day of each festival and your own events." },
+        "festivalThemes.statusBarStyle": {
+          "type": "string", "enum": ["full", "compact"], "default": "full",
+          "enumDescriptions": ["🎄 Christmas · 6 days to go ✨   ❄️ Winter · 18 days in", "🎄 6d   ❄️ 18d (saves space)"],
+          "description": "How much text to show in the status bar."
+        },
         "festivalThemes.themeButton": { "type": "boolean", "default": true, "description": "Show a small 🎨 button in the status bar that opens the theme picker." },
         "festivalThemes.windowTitle": { "type": "boolean", "default": false, "description": "Show the current festival or season emoji in the window title." },
         "festivalThemes.festivals.newyear": { "type": "boolean", "default": true, "description": "🎆 New Year (Dec 27 – Jan 3)" },
@@ -45,13 +81,20 @@
         "festivalThemes.festivals.lantern": { "type": "boolean", "default": true, "description": "🏮 Lantern Festival, China (15th day of Chinese New Year)" },
         "festivalThemes.festivals.valentine": { "type": "boolean", "default": true, "description": "💖 Valentine's Day (Feb 10 – 15)" },
         "festivalThemes.festivals.hanami": { "type": "boolean", "default": true, "description": "🌸 Hanami, Japanese cherry blossom season (Mar 23 – Apr 7)" },
+        "festivalThemes.festivals.holi": { "type": "boolean", "default": true, "description": "🌈 Holi, festival of colours (1 day before to 1 day after)" },
+        "festivalThemes.festivals.piday": { "type": "boolean", "default": true, "description": "🥧 Pi Day (Mar 14)" },
+        "festivalThemes.festivals.stpatrick": { "type": "boolean", "default": true, "description": "☘️ St. Patrick's Day (Mar 15 – 18)" },
         "festivalThemes.festivals.songkran": { "type": "boolean", "default": true, "description": "💦 Songkran, Thai New Year (Apr 10 – 16)" },
+        "festivalThemes.festivals.easter": { "type": "boolean", "default": true, "description": "🐣 Easter (Good Friday to Easter Monday)" },
         "festivalThemes.festivals.dragonboat": { "type": "boolean", "default": true, "description": "🐉 Dragon Boat Festival, China (5th day of the 5th lunar month)" },
         "festivalThemes.festivals.tanabata": { "type": "boolean", "default": true, "description": "🎋 Tanabata, Japanese star festival (Jul 4 – 8)" },
         "festivalThemes.festivals.hanabi": { "type": "boolean", "default": true, "description": "🎇 Hanabi, Japanese summer fireworks (mid-July – mid-August, counting down to the Sumida River Fireworks)" },
+        "festivalThemes.festivals.programmers": { "type": "boolean", "default": true, "description": "💻 Programmers' Day, the 256th day of the year (Sep 13, or Sep 12 in leap years)" },
         "festivalThemes.festivals.midautumn": { "type": "boolean", "default": true, "description": "🥮 Mid-Autumn Festival, China (15th day of the 8th lunar month)" },
         "festivalThemes.festivals.loykrathong": { "type": "boolean", "default": true, "description": "🪷 Loy Krathong, Thai festival of lights (3 days before to 1 day after)" },
+        "festivalThemes.festivals.diwali": { "type": "boolean", "default": true, "description": "🪔 Diwali, festival of lights (2 days before to 2 days after)" },
         "festivalThemes.festivals.halloween": { "type": "boolean", "default": true, "description": "🎃 Halloween (Oct 24 – Nov 1)" },
+        "festivalThemes.festivals.thanksgiving": { "type": "boolean", "default": true, "description": "🦃 Thanksgiving, US (fourth Thursday of November)" },
         "festivalThemes.festivals.christmas": { "type": "boolean", "default": true, "description": "🎄 Christmas (Dec 1 – 26)" }
       }
     },
@@ -66,9 +109,16 @@
       { "label": "Festival: Tanabata", "uiTheme": "vs-dark", "path": "./themes/tanabata.json" },
       { "label": "Festival: Hanabi", "uiTheme": "vs-dark", "path": "./themes/hanabi.json" },
       { "label": "Festival: Mid-Autumn", "uiTheme": "vs-dark", "path": "./themes/midautumn.json" },
+      { "label": "Festival: Easter", "uiTheme": "vs-dark", "path": "./themes/easter.json" },
+      { "label": "Festival: Diwali", "uiTheme": "vs-dark", "path": "./themes/diwali.json" },
       { "label": "Festival: Halloween", "uiTheme": "vs-dark", "path": "./themes/halloween.json" },
       { "label": "Festival: Loy Krathong", "uiTheme": "vs-dark", "path": "./themes/loykrathong.json" },
       { "label": "Festival: Christmas", "uiTheme": "vs-dark", "path": "./themes/christmas.json" },
+      { "label": "Festival: Holi", "uiTheme": "vs-dark", "path": "./themes/holi.json" },
+      { "label": "Festival: Pi Day", "uiTheme": "vs-dark", "path": "./themes/piday.json" },
+      { "label": "Festival: St. Patrick's Day", "uiTheme": "vs-dark", "path": "./themes/stpatrick.json" },
+      { "label": "Festival: Programmers' Day", "uiTheme": "vs-dark", "path": "./themes/programmers.json" },
+      { "label": "Festival: Thanksgiving", "uiTheme": "vs-dark", "path": "./themes/thanksgiving.json" },
       { "label": "Season: Spring", "uiTheme": "vs-dark", "path": "./themes/spring.json" },
       { "label": "Season: Summer", "uiTheme": "vs-dark", "path": "./themes/summer.json" },
       { "label": "Season: Autumn", "uiTheme": "vs-dark", "path": "./themes/autumn.json" },

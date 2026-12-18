@@ -48,8 +48,54 @@ const PALETTES = {
   },
 };
 
-// Chinese and Japanese festivals
+// Holi, Pi Day, St. Patrick's Day, Programmers' Day and Thanksgiving
 Object.assign(PALETTES, {
+  holi: {
+    bg: '#16121f', side: '#110e18', deep: '#0b0910', hover: '#221b30', line: '#1f192c', sel: '#4a2f6e',
+    fg: '#fff5fb', muted: '#d6bfe0', dim: '#5c4775', accent: '#ffd23f', accentFg: '#2e2400',
+    primary: '#e0338a', primaryHover: '#f2479c', activity: '#5a2088', activityInactive: '#f3c6ff',
+    t: { comment: '#8f7ba6', kw: '#ff4fa3', str: '#3ee07a', num: '#ffd23f', fn: '#3fa9ff', type: '#b45cff', param: '#ffe0b8', prop: '#ff9e6b' },
+  },
+  piday: {
+    bg: '#1a1410', side: '#140f0c', deep: '#0d0a08', hover: '#281e17', line: '#241b15', sel: '#5a3f2a',
+    fg: '#fff4e6', muted: '#d9bfa3', dim: '#6b5240', accent: '#ffd38a', accentFg: '#2e1f00',
+    primary: '#b5523b', primaryHover: '#c9634b', activity: '#6b2e22', activityInactive: '#f5c9b8',
+    t: { comment: '#9a8270', kw: '#ff8a7a', str: '#ffd38a', num: '#ffb3c1', fn: '#9fd0ff', type: '#e8b6ff', param: '#fff0d6', prop: '#ffd9c2' },
+  },
+  stpatrick: {
+    bg: '#0c1a12', side: '#09140e', deep: '#050d08', hover: '#11281b', line: '#112418', sel: '#1f5c38',
+    fg: '#effff4', muted: '#a6d6b6', dim: '#356048', accent: '#ffd166', accentFg: '#2a1f00',
+    primary: '#16944f', primaryHover: '#1aaa5b', activity: '#0b5c31', activityInactive: '#b4f0c8',
+    t: { comment: '#6a9a7c', kw: '#3fd17a', str: '#ffd166', num: '#ffb347', fn: '#8fe3ff', type: '#c3f584', param: '#f0ffe0', prop: '#b8f0cc' },
+  },
+  programmers: {
+    bg: '#07110a', side: '#050c07', deep: '#020603', hover: '#0c1f12', line: '#0b1b10', sel: '#145a2c',
+    fg: '#d8ffe4', muted: '#86c79c', dim: '#2b5c3a', accent: '#39ff88', accentFg: '#002910',
+    primary: '#0f7a3a', primaryHover: '#139047', activity: '#09401f', activityInactive: '#9ff5bf',
+    t: { comment: '#4f8a62', kw: '#39ff88', str: '#c3ff6b', num: '#7dffd2', fn: '#6bd8ff', type: '#e0ff8a', param: '#d8ffe4', prop: '#a8ffcb' },
+  },
+  thanksgiving: {
+    bg: '#1d130c', side: '#170f09', deep: '#0f0905', hover: '#2a1c11', line: '#26190f', sel: '#5e3618',
+    fg: '#fcefe2', muted: '#d6b394', dim: '#6e4a2e', accent: '#e9a03b', accentFg: '#2e1800',
+    primary: '#a14a1a', primaryHover: '#b75822', activity: '#6a2e10', activityInactive: '#f2c7a3',
+    t: { comment: '#987862', kw: '#e8743b', str: '#e9c46a', num: '#e9a03b', fn: '#9cc9d9', type: '#f2a86b', param: '#f8dfc4', prop: '#efcba8' },
+  },
+});
+
+// Chinese and Japanese festivals, Easter and Diwali
+Object.assign(PALETTES, {
+  easter: {
+    bg: '#15151f', side: '#101018', deep: '#0a0a10', hover: '#1f1f2e', line: '#1c1c2a', sel: '#3d3a63',
+    fg: '#f4f2ff', muted: '#bdb8dc', dim: '#4c4870', accent: '#b8f2c8', accentFg: '#0e2a17',
+    primary: '#7d62cc', primaryHover: '#8f76dc', activity: '#3a2f6b', activityInactive: '#d8ccff',
+    t: { comment: '#7d789e', kw: '#ffa8cf', str: '#b8f2c8', num: '#ffe08a', fn: '#a8d8ff', type: '#d7c8ff', param: '#fff1d6', prop: '#cfe9ff' },
+  },
+  diwali: {
+    bg: '#1a0d1c', side: '#140a16', deep: '#0d060f', hover: '#2a1530', line: '#25122a', sel: '#5c2160',
+    fg: '#fff3e0', muted: '#dcb3c8', dim: '#6e3d68', accent: '#ffc23d', accentFg: '#2e1a00',
+    primary: '#c2185b', primaryHover: '#d6286c', activity: '#6a1050', activityInactive: '#f8bfd8',
+    t: { comment: '#9c7590', kw: '#ff7ab0', str: '#ffd98a', num: '#ffc23d', fn: '#ff9f5a', type: '#e6a8ff', param: '#ffe8c4', prop: '#ffcfdf' },
+  },
   lantern: {
     bg: '#1a0b0b', side: '#140808', deep: '#0d0404', hover: '#2a1010', line: '#250f0f', sel: '#6a1c16',
     fg: '#fff0e0', muted: '#e0b090', dim: '#70382a', accent: '#ff9f1c', accentFg: '#2e1200',

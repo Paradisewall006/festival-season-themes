@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.7.0
+
+- New festivals: 🌈 Holi (colour powder), 🥧 Pi Day (falling π digits), ☘️ St. Patrick's Day (clovers),
+  💻 Programmers' Day (falling 0s and 1s) and 🦃 Thanksgiving (autumn leaves). 20 festivals in total.
+- **Festival Calendar**: every festival coming up this year. Click `📅 Next:` in the status bar to open it.
+- **Surprise Me**: a random theme for today.
+- New Year's Eve countdown in hours and minutes. Themes now switch right at midnight.
+- Compact status bar option (`festivalThemes.statusBarStyle`).
+- Moving effects respect VS Code's Reduce Motion setting.
+- Overlapping festivals: the one whose main day is closest wins. The theme menu lists festivals soonest first.
+
+## 1.6.0
+
+- **Your own events**: add birthdays, anniversaries or any yearly day with **Festival Themes: Add Your Own Event**.
+  Each one gets a theme, an effect, a countdown and a greeting.
+- New festivals: 🐣 Easter (pastel eggs) and 🪔 Diwali (golden fireworks).
+- Greeting message on the main day of each festival (`festivalThemes.greetings`).
+- Choose how many effects to show: few, normal or lots (`festivalThemes.effectAmount`, or **Festival Themes: Effect Amount**, also in the paint can menu).
+- The paint can menu now has shortcuts to the effect amount and to all settings.
+- Hover the festival in the status bar to see the next five festivals.
+
 ## 1.5.1
 
 - Preview picture in the README.

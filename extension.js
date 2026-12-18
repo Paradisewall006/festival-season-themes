@@ -11,6 +11,8 @@ const CNY = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: 
 const LOY = { 2026: '11-24', 2027: '11-13' }; // full moon of the 12th Thai lunar month
 const DRAGON = { 2026: '06-19', 2027: '06-09', 2028: '05-28', 2029: '06-16', 2030: '06-05' }; // 5th day, 5th lunar month
 const MOON = { 2026: '09-25', 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12' }; // 15th day, 8th lunar month
+const DIWALI = { 2026: '11-08', 2027: '10-29', 2028: '10-17', 2029: '11-05', 2030: '10-26' }; // Lakshmi Puja
+const HOLI = { 2026: '03-04', 2027: '03-22', 2028: '03-11', 2029: '03-01', 2030: '03-20' }; // Rangwali Holi, the colour day
 
 const md = (y, s) => { const [m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const shift = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
@@ -20,6 +22,26 @@ const plural = (n) => (n === 1 ? '1 day' : `${n} days`);
 const fromTable = (table, y, add = 0) => table[y] && shift(md(y, table[y]), add);
 // Sumida River Fireworks, Tokyo's biggest: the last Saturday of July
 const lastSaturdayOfJuly = (y) => new Date(y, 6, 31 - ((new Date(y, 6, 31).getDay() + 1) % 7));
+// US Thanksgiving: the fourth Thursday of November
+const thanksgiving = (y) => new Date(y, 10, 1 + ((4 - new Date(y, 10, 1).getDay() + 7) % 7) + 21);
+// Programmers' Day: the 256th day of the year (Sep 13, or Sep 12 in leap years)
+const programmersDay = (y) => new Date(y, 0, 256);
+// Easter Sunday (Gregorian calendar, the "anonymous" algorithm)
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * m + 114;
+  return new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1);
+}
+// "7-15" / "07-15" -> "07-15", or null when it is not a real month-day
+function cleanDate(s) {
+  const mt = /^\s*(\d{1,2})\s*[-/]\s*(\d{1,2})\s*$/.exec(s || '');
+  if (!mt) return null;
+  const mo = +mt[1], d = +mt[2];
+  if (mo < 1 || mo > 12 || d < 1 || d > new Date(2024, mo, 0).getDate()) return null;
+  return `${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
 
 // from/to = days before/after the main day when the theme is on
 const FESTIVALS = [
@@ -27,14 +49,21 @@ const FESTIVALS = [
   { id: 'cny', name: 'Chinese New Year', greet: 'Happy Chinese New Year!', emoji: '🧧', theme: 'Festival: Chinese New Year', day: (y) => fromTable(CNY, y), from: -3, to: 4 },
   { id: 'lantern', name: 'Lantern Festival', greet: 'Happy Lantern Festival!', emoji: '🏮', theme: 'Festival: Lantern Festival', day: (y) => fromTable(CNY, y, 14), from: -2, to: 1 },
   { id: 'valentine', name: "Valentine's Day", greet: "Happy Valentine's Day!", emoji: '💖', theme: 'Festival: Valentine', day: (y) => md(y, '02-14'), from: -4, to: 1 },
-  { id: 'hanami', name: 'Hanami', greet: 'Cherry blossoms are in bloom!', emoji: '🌸', theme: 'Festival: Hanami', day: (y) => md(y, '03-28'), from: -5, to: 10 },
+  { id: 'holi', name: 'Holi', greet: 'Happy Holi! 🌈', emoji: '🌈', theme: 'Festival: Holi', day: (y) => fromTable(HOLI, y), from: -1, to: 1 },
+  { id: 'piday', name: 'Pi Day', greet: 'Happy Pi Day! π ≈ 3.14159', emoji: '🥧', theme: 'Festival: Pi Day', day: (y) => md(y, '03-14'), from: 0, to: 0 },
+  { id: 'stpatrick', name: "St. Patrick's Day", greet: "Happy St. Patrick's Day! ☘️", emoji: '☘️', theme: "Festival: St. Patrick's Day", day: (y) => md(y, '03-17'), from: -2, to: 1 },
   { id: 'songkran', name: 'Songkran', greet: 'Happy Songkran!', emoji: '💦', theme: 'Festival: Songkran', day: (y) => md(y, '04-13'), from: -3, to: 3 },
+  { id: 'easter', name: 'Easter', greet: 'Happy Easter!', emoji: '🐣', theme: 'Festival: Easter', day: easter, from: -2, to: 1 },
+  { id: 'hanami', name: 'Hanami', greet: 'Cherry blossoms are in bloom!', emoji: '🌸', theme: 'Festival: Hanami', day: (y) => md(y, '03-28'), from: -5, to: 10 },
   { id: 'dragonboat', name: 'Dragon Boat Festival', greet: 'Happy Dragon Boat Festival!', emoji: '🐉', theme: 'Festival: Dragon Boat', day: (y) => fromTable(DRAGON, y), from: -2, to: 1 },
   { id: 'tanabata', name: 'Tanabata', greet: 'Happy Tanabata! Make a wish ✨', emoji: '🎋', theme: 'Festival: Tanabata', day: (y) => md(y, '07-07'), from: -3, to: 1 },
   { id: 'hanabi', name: 'Hanabi', greet: 'Summer fireworks season!', emoji: '🎇', theme: 'Festival: Hanabi', day: lastSaturdayOfJuly, from: -10, to: 21 },
+  { id: 'programmers', name: "Programmers' Day", greet: "Happy Programmers' Day! Day 256 = 2⁸ 💻", emoji: '💻', theme: "Festival: Programmers' Day", day: programmersDay, from: 0, to: 0 },
   { id: 'midautumn', name: 'Mid-Autumn Festival', greet: 'Happy Mid-Autumn Festival!', emoji: '🥮', theme: 'Festival: Mid-Autumn', day: (y) => fromTable(MOON, y), from: -4, to: 1 },
   { id: 'loykrathong', name: 'Loy Krathong', greet: 'Happy Loy Krathong!', emoji: '🪷', theme: 'Festival: Loy Krathong', day: (y) => fromTable(LOY, y), from: -3, to: 1 },
+  { id: 'diwali', name: 'Diwali', greet: 'Happy Diwali!', emoji: '🪔', theme: 'Festival: Diwali', day: (y) => fromTable(DIWALI, y), from: -2, to: 2 },
   { id: 'halloween', name: 'Halloween', greet: 'Happy Halloween!', emoji: '🎃', theme: 'Festival: Halloween', day: (y) => md(y, '10-31'), from: -7, to: 1 },
+  { id: 'thanksgiving', name: 'Thanksgiving', greet: 'Happy Thanksgiving!', emoji: '🦃', theme: 'Festival: Thanksgiving', day: thanksgiving, from: -3, to: 1 },
   { id: 'christmas', name: 'Christmas', greet: 'Merry Christmas!', emoji: '🎄', theme: 'Festival: Christmas', day: (y) => md(y, '12-25'), from: -24, to: 1 },
 ];
 
@@ -61,23 +90,53 @@ const OUR_THEMES = new Set([...FESTIVALS.map((f) => f.theme), ...Object.values(S
 const OUR_TITLE = /^\S+ \$\{rootName\}\$\{separator\}\$\{activeEditorShort\}( ❄️)?$/u;
 
 const cfg = () => vscode.workspace.getConfiguration();
-const festivalOn = (f) => cfg().get(`festivalThemes.festivals.${f.id}`, true);
+const festivalOn = (f) => f.custom || cfg().get(`festivalThemes.festivals.${f.id}`, true);
+
+// Looks a custom event can borrow: every festival and season theme with its effect.
+function looks() {
+  const out = {};
+  for (const f of FESTIVALS) out[f.id] = { name: f.name, emoji: f.emoji, theme: f.theme, fx: f.id };
+  for (const [k, s] of Object.entries(SEASONS)) out[k] = { name: s.name, emoji: s.emoji, theme: s.theme, fx: s.fx };
+  return out;
+}
+// The user's own events (festivalThemes.customEvents), turned into festivals. They come first, so they win on their days.
+function customFestivals() {
+  const list = cfg().get('festivalThemes.customEvents', []);
+  if (!Array.isArray(list)) return [];
+  const L = looks(), days = (v) => Math.max(0, Math.min(60, Math.round(Number(v) || 0)));
+  return list.map((e, i) => {
+    const date = e && typeof e.name === 'string' && e.name.trim() && cleanDate(e.date);
+    if (!date) return null;
+    const look = L[e.look] || L.newyear;
+    return {
+      id: `custom${i}`, custom: true, name: e.name.trim(), emoji: e.emoji || '🎉',
+      greet: e.greeting || `Today is ${e.name.trim()}! 🎉`, theme: look.theme, fx: look.fx,
+      day: (y) => md(y, date), from: -days(e.daysBefore), to: days(e.daysAfter),
+    };
+  }).filter(Boolean);
+}
+const allFestivals = () => [...customFestivals(), ...FESTIVALS];
+const AMOUNT = { few: 0.5, normal: 1, lots: 1.7 };
 
 function seasonRegion() {
   const v = cfg().get('festivalThemes.seasons', 'auto');
   return REGION_NAMES[v] ? v : detectRegion(); // 'auto' (or an old value like 'thailand') follows the time zone
 }
 
+// When festivals overlap: your own events win, then the festival whose main day is closest, then list order.
 function activeFestival(t) {
   const y = t.getFullYear();
-  for (const f of FESTIVALS) {
+  let best = null;
+  for (const f of allFestivals()) {
     if (!festivalOn(f)) continue;
     for (const yy of [y - 1, y, y + 1]) {
       const d = f.day(yy);
-      if (d && t >= shift(d, f.from) && t <= shift(d, f.to)) return { f, day: d };
+      if (!d || t < shift(d, f.from) || t > shift(d, f.to)) continue;
+      const score = (f.custom ? -1000 : 0) + Math.abs(daysBetween(t, d));
+      if (!best || score < best.score) best = { f, day: d, score };
     }
   }
-  return null;
+  return best;
 }
 function nextOccurrence(f, t) {
   for (const yy of [t.getFullYear(), t.getFullYear() + 1]) {
@@ -86,15 +145,15 @@ function nextOccurrence(f, t) {
   }
   return null;
 }
-function nextFestival(t) {
-  let best = null;
-  for (const f of FESTIVALS) {
-    if (!festivalOn(f)) continue;
-    const d = nextOccurrence(f, t);
-    if (d && d >= t && (!best || d < best.day)) best = { f, day: d };
-  }
-  return best;
+// The next festivals whose main day is today or later, soonest first.
+function upcoming(t, count) {
+  return allFestivals().filter(festivalOn)
+    .map((f) => ({ f, day: nextOccurrence(f, t) }))
+    .filter((x) => x.day && x.day >= t)
+    .sort((a, b) => a.day - b.day)
+    .slice(0, count);
 }
+const nextFestival = (t) => upcoming(t, 1)[0] || null;
 function seasonOf(t, region) {
   const set = SEASON_SETS[region];
   if (!set) return null;
@@ -123,6 +182,13 @@ const FX = {
   tanabata: { shape: 'star', colors: ['#ffe28a', '#ffffff', '#9fd0ff', '#ffb3d9'], dir: 'down', n: 40, size: [1.5, 3.5], dur: [18, 32], sway: [20, 50], twinkle: true },
   hanabi: { burst: true, colors: ['#ff5c7a', '#ffd166', '#7ee8ff', '#b78cff', '#7dffa8', '#ffffff'], n: 14, size: [4.5, 8], dur: [2.6, 4.2] },
   midautumn: { shape: 'circle', glow: true, colors: ['#ffe9a8', '#ffcf5c', '#ff9f43'], dir: 'up', n: 18, size: [1.5, 3.2], dur: [16, 28], twinkle: true },
+  easter: { shape: 'egg', colors: ['#ffd6e8', '#c8f7dc', '#fff1b8', '#d7c8ff', '#bfe6ff'], dir: 'down', n: 22, size: [2.5, 4.5], dur: [12, 22], sway: [20, 50] },
+  diwali: { burst: true, colors: ['#ffd166', '#ff9f1c', '#ff5fa2', '#ffe9a8'], n: 12, size: [3.5, 6.5], dur: [2.8, 4.6] },
+  holi: { shape: 'circle', glow: true, colors: ['#ff4fa3', '#ffd23f', '#3ee07a', '#3fa9ff', '#b45cff', '#ff7a2f'], dir: 'up', n: 36, size: [1.6, 4], dur: [9, 18], sway: [15, 45] },
+  piday: { text: ['π', 'π', 'π', '3', '.', '1', '4', '1', '5', '9'], colors: ['#ffd38a', '#ffb3c1', '#ffffff'], dir: 'down', n: 34, size: [4, 6.5], dur: [12, 22], sway: [10, 30] },
+  stpatrick: { shape: 'clover', colors: ['#3fd17a', '#7ee8a1', '#1fa85a', '#ffd166'], dir: 'down', n: 26, size: [4, 7.5], dur: [10, 20], sway: [20, 50] },
+  programmers: { text: ['0', '1'], colors: ['#39ff88', '#1fdc6c', '#a8ffcb'], dir: 'down', n: 55, size: [2.5, 4.5], dur: [5, 11], sway: [0, 0.1] },
+  thanksgiving: { shape: 'leaf', colors: ['#d2691e', '#b5651d', '#e9a03b', '#8b4513', '#c0392b'], dir: 'down', n: 24, size: [2.5, 4.5], dur: [9, 18], sway: [30, 70] },
   halloween: { shape: 'circle', glow: true, colors: ['#ff8c1a', '#c084fc', '#a3e635'], dir: 'up', n: 28, size: [1, 2.5], dur: [10, 20], twinkle: true },
   spring: { shape: 'leaf', colors: ['#ffc2d6', '#ffa8c8', '#fff0f5'], dir: 'down', n: 26, size: [2, 4], dur: [10, 20], sway: [25, 60] },
   summer: { shape: 'circle', glow: true, colors: ['#ffb238', '#ffd166', '#ff7a45'], dir: 'up', n: 20, size: [1, 2.5], dur: [12, 22], twinkle: true },
@@ -136,6 +202,7 @@ const SHAPES = {
   streak: 'M-0.15 -5L0.15 -5L0.15 5L-0.15 5Z',
   leaf: 'M0 -1.2C0.9 -0.6 0.9 0.6 0 1.2C-0.9 0.6 -0.9 -0.6 0 -1.2Z',
   lantern: 'M-0.25 -1.35H0.25V-1H0.7C1.2 -0.55 1.2 0.55 0.7 1H0.25V1.35H-0.25V1H-0.7C-1.2 0.55 -1.2 -0.55 -0.7 -1H-0.25Z',
+  egg: 'M0 -1.3C0.75 -1.3 1 0.1 1 0.4C1 1 0.55 1.3 0 1.3C-0.55 1.3 -1 1 -1 0.4C-1 0.1 -0.75 -1.3 0 -1.3Z',
 };
 
 // A firework: a ring of sparks that bursts open, then fades, then waits for the next launch.
@@ -164,10 +231,19 @@ function fxImage(fx) {
     const c = fx.colors[Math.floor(rnd() * fx.colors.length)];
     if (fx.burst) { out += burst(x, 30 + rnd() * 440, s, c, dur, begin, f1); continue; }
     const y0 = fx.dir === 'down' ? -15 : 515, y1 = fx.dir === 'down' ? 515 : -15, mid = (y0 + y1) / 2;
-    const rot = fx.shape === 'leaf' ? ` rotate(${Math.round(rnd() * 360)})` : '';
-    const shape = fx.shape === 'circle'
-      ? (fx.glow ? `<circle r="${f1(s * 3)}" fill="${c}" opacity="0.18"/>` : '') + `<circle r="${f1(s)}" fill="${c}"/>`
-      : `<path d="${SHAPES[fx.shape]}" transform="scale(${f1(s)})${rot}" fill="${c}"/>`;
+    const rot = fx.shape === 'leaf' || fx.shape === 'clover' ? ` rotate(${Math.round(rnd() * 360)})` : '';
+    let shape;
+    if (fx.text) {
+      const ch = fx.text[Math.floor(rnd() * fx.text.length)];
+      shape = `<text font-family="Consolas, 'Courier New', monospace" font-weight="bold" font-size="${f1(s * 3.2)}" text-anchor="middle" fill="${c}">${ch}</text>`;
+    } else if (fx.shape === 'circle') {
+      shape = (fx.glow ? `<circle r="${f1(s * 3)}" fill="${c}" opacity="0.18"/>` : '') + `<circle r="${f1(s)}" fill="${c}"/>`;
+    } else if (fx.shape === 'clover') {
+      shape = `<g transform="scale(${f1(s)})${rot}" fill="${c}"><circle cy="-0.6" r="0.55"/><circle cx="-0.55" cy="0.2" r="0.55"/>` +
+        `<circle cx="0.55" cy="0.2" r="0.55"/><path d="M-0.08 0.3H0.08L0.25 1.3H0.1Z"/></g>`;
+    } else {
+      shape = `<path d="${SHAPES[fx.shape]}" transform="scale(${f1(s)})${rot}" fill="${c}"/>`;
+    }
     const twinkle = fx.twinkle
       ? `<animate attributeName="opacity" values="${op.toFixed(2)};0.1;${op.toFixed(2)}" dur="${f1(1.5 + rnd() * 2)}s" repeatCount="indefinite"/>`
       : '';
@@ -200,14 +276,20 @@ function activate(context) {
   let current = null;   // { f, day } festival, or { f, season: true } season
   let deco = null, decoId = null;
   const effectsOn = () => G.get('effectsOn', true);
+  // VS Code's "Reduce Motion" accessibility setting turns the moving effects off.
+  const motionOk = () => cfg().get('workbench.reduceMotion', 'auto') !== 'on';
+  const compact = () => cfg().get('festivalThemes.statusBarStyle', 'full') === 'compact';
 
   function decoFor(fxId) {
-    if (decoId === fxId) return;
+    const amount = cfg().get('festivalThemes.effectAmount', 'normal');
+    const key = `${fxId}:${amount}`;
+    if (decoId === key) return;
     if (deco) deco.dispose();
-    deco = null; decoId = fxId;
+    deco = null; decoId = key;
     if (!FX[fxId]) return;
+    const fx = { ...FX[fxId], n: Math.max(3, Math.round(FX[fxId].n * (AMOUNT[amount] || 1))) };
     const css = ['none', 'position: absolute', 'top: 0', 'left: 0', 'width: 100vw', 'height: 100vh',
-      'pointer-events: none', 'z-index: 1', `background-image: url(${fxImage(FX[fxId])})`, 'background-repeat: repeat'].join('; ');
+      'pointer-events: none', 'z-index: 1', `background-image: url(${fxImage(fx)})`, 'background-repeat: repeat'].join('; ');
     deco = vscode.window.createTextEditorDecorationType({
       before: { contentText: '', textDecoration: css },
       rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed,
@@ -216,7 +298,7 @@ function activate(context) {
 
   function paint(editor) {
     if (!editor || !deco) return;
-    const show = current && effectsOn() && cfg().get('workbench.colorTheme') === current.f.theme && editor.visibleRanges.length;
+    const show = current && effectsOn() && motionOk() && cfg().get('workbench.colorTheme') === current.f.theme && editor.visibleRanges.length;
     if (!show) { editor.setDecorations(deco, []); return; }
     const line = editor.visibleRanges[0].start.line;
     editor.setDecorations(deco, [new vscode.Range(line, 0, line, 0)]);
@@ -239,31 +321,53 @@ function activate(context) {
     }
   }
 
+  function comingUp(t) {
+    const list = upcoming(t, 6).filter((x) => !(current && !current.season && x.f.id === current.f.id)).slice(0, 5);
+    if (!list.length) return '';
+    return '\n\nComing up:\n' + list.map(({ f, day }) => {
+      const n = daysBetween(t, day);
+      const date = day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return `${f.emoji} ${f.name} · ${date} (${n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + plural(n)})`;
+    }).join('\n');
+  }
+
+  // New Year's Eve: count the hours and minutes to midnight.
+  function toMidnight() {
+    const now = new Date(), mins = Math.max(0, Math.ceil((shift(today(), 1) - now) / 60000));
+    return { h: Math.floor(mins / 60), m: mins % 60 };
+  }
+
   function updateStatus() {
     const t = today();
-    const fx = effectsOn() ? ' ✨' : '';
+    const fx = effectsOn() && motionOk() ? ' ✨' : '';
+    const small = compact();
     if (current && !current.season) {
       const n = daysBetween(t, current.day);
-      const when = n > 1 ? ` · ${plural(n)} to go` : n === 1 ? ' · tomorrow!' : n === 0 ? ` · ${current.f.greet}` : '';
-      item.text = `${current.f.emoji} ${current.f.name}${when}${fx}`;
-      item.tooltip = `${current.f.greet}\nClick to turn effects on or off`;
+      const eve = current.f.id === 'newyear' && n === 1 && !G.get('preview');
+      let when;
+      if (eve) { const { h, m } = toMidnight(); when = small ? ` ${h}h${m}m` : ` · ${h}h ${m}m to go!`; }
+      else if (small) when = n > 0 ? ` ${n}d` : n === 0 ? ' 🎉' : '';
+      else when = n > 1 ? ` · ${plural(n)} to go` : n === 1 ? ' · tomorrow!' : n === 0 ? ` · ${current.f.greet}` : '';
+      item.text = `${current.f.emoji}${small ? '' : ' ' + current.f.name}${when}${small ? '' : fx}`;
+      const reduce = effectsOn() && !motionOk() ? '\nEffects are paused because Reduce Motion is on in VS Code.' : '';
+      item.tooltip = `${current.f.emoji} ${current.f.name}: ${current.f.greet}${reduce}${comingUp(t)}\n\nClick to turn effects on or off`;
       item.command = 'festivalThemes.toggleEffects';
     } else {
       const nx = nextFestival(t);
       if (nx) {
         const n = daysBetween(t, nx.day);
-        item.text = `📅 Next: ${nx.f.emoji} ${nx.f.name} ${n === 1 ? 'tomorrow' : 'in ' + plural(n)}`;
-        item.tooltip = 'Click to preview a festival or season theme';
+        item.text = small ? `📅 ${nx.f.emoji} ${n}d` : `📅 Next: ${nx.f.emoji} ${nx.f.name} ${n === 1 ? 'tomorrow' : 'in ' + plural(n)}`;
+        item.tooltip = `${comingUp(t).trim()}\n\nClick to open the festival calendar`;
       } else {
         item.text = '📅'; item.tooltip = '';
       }
-      item.command = 'festivalThemes.pick';
+      item.command = 'festivalThemes.calendar';
     }
 
     const se = seasonOf(t, seasonRegion());
     if (!se) { seasonItem.hide(); return; }
     const passed = daysBetween(se.start, t), total = daysBetween(se.start, se.end), left = daysBetween(t, se.end);
-    seasonItem.text = `${se.s.emoji} ${se.s.name} · ${plural(passed)} in${current && current.season ? fx : ''}`;
+    seasonItem.text = small ? `${se.s.emoji} ${passed}d` : `${se.s.emoji} ${se.s.name} · ${plural(passed)} in${current && current.season ? fx : ''}`;
     seasonItem.tooltip = `${se.s.name}: day ${passed + 1} of ${total}\n` +
       `${plural(passed)} ${passed === 1 ? 'has' : 'have'} passed · ${plural(left)} left\n` +
       `Seasons: ${REGION_NAMES[seasonRegion()]} · click to change`;
@@ -273,16 +377,28 @@ function activate(context) {
   async function refresh(force = false) {
     const t = today();
     const previewId = G.get('preview');
-    const pf = previewId && FESTIVALS.find((f) => f.id === previewId);
+    const pf = previewId && allFestivals().find((f) => f.id === previewId);
     const ps = previewId && SEASONS[previewId];
     const se = seasonOf(t, seasonRegion());
     if (ps) current = { f: { id: previewId, ...ps }, season: true };
     else if (pf) current = { f: pf, day: nextOccurrence(pf, t) || t };
     else current = activeFestival(t) || (se && { f: se.s, season: true });
-    decoFor(current ? (current.season ? current.f.fx : current.f.id) : null);
+    decoFor(current ? (current.season ? current.f.fx : current.f.fx || current.f.id) : null);
     await applyTheme(force);
     updateStatus();
     paintAll();
+    greet();
+  }
+
+  // Once per festival, on its main day: a small "Merry Christmas!" message.
+  async function greet() {
+    if (!cfg().get('festivalThemes.greetings', true) || !current || current.season || G.get('preview')) return;
+    const t = today();
+    if (daysBetween(t, current.day) !== 0) return;
+    const key = `${current.f.id}:${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`;
+    if (G.get('greeted') === key) return;
+    await G.update('greeted', key);
+    vscode.window.showInformationMessage(`${current.f.emoji} ${current.f.greet}`);
   }
 
   async function welcome() {
@@ -308,24 +424,69 @@ function activate(context) {
       const t = today();
       const region = seasonRegion();
       const seasonKeys = (SEASON_SETS[region] || []).map(([k]) => k);
+      const far = new Date(9999, 0, 1);
       const items = [
         { label: '🔄 Automatic (by date)', description: 'Follow festivals and seasons', id: null },
-        { label: 'Festivals', kind: vscode.QuickPickItemKind.Separator },
-        ...FESTIVALS.map((f) => {
-          const d = nextOccurrence(f, t);
-          const date = d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-          return { label: `${f.emoji} ${f.name}`, description: date + (festivalOn(f) ? '' : ' · off in settings'), id: f.id };
-        }),
+        { label: '🎲 Surprise me', description: 'a random theme for today', id: '__random' },
+        { label: '📅 Festival calendar…', description: 'everything coming up this year', id: '__calendar' },
+        { label: 'Festivals (soonest first)', kind: vscode.QuickPickItemKind.Separator },
+        ...allFestivals().map((f) => ({ f, d: nextOccurrence(f, t) }))
+          .sort((a, b) => (a.d || far) - (b.d || far))
+          .map(({ f, d }) => {
+            const date = d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+            const note = f.custom ? ' · your event' : festivalOn(f) ? '' : ' · off in settings';
+            return { label: `${f.emoji} ${f.name}`, description: date + note, id: f.id };
+          }),
+        { label: '$(add) Add your own event…', description: 'birthday, anniversary…', id: '__add' },
         { label: 'Seasons', kind: vscode.QuickPickItemKind.Separator },
         ...seasonKeys.map((k) => ({ label: `${SEASONS[k].emoji} ${SEASONS[k].name}`, id: k })),
         { label: '$(gear) Change seasons…', description: REGION_NAMES[region], id: '__seasons' },
+        { label: 'Settings', kind: vscode.QuickPickItemKind.Separator },
+        { label: '$(sparkle) Effect amount…', description: cfg().get('festivalThemes.effectAmount', 'normal'), id: '__amount' },
+        { label: '$(settings-gear) All settings…', id: '__settings' },
       ];
       const pick = await vscode.window.showQuickPick(items, { placeHolder: 'Pick a festival or season theme' });
       if (!pick) return;
       if (pick.id === '__seasons') return vscode.commands.executeCommand('festivalThemes.chooseSeasons');
+      if (pick.id === '__add') return vscode.commands.executeCommand('festivalThemes.addEvent');
+      if (pick.id === '__amount') return vscode.commands.executeCommand('festivalThemes.effectAmount');
+      if (pick.id === '__settings') return vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${context.extension.id}`);
+      if (pick.id === '__calendar') return vscode.commands.executeCommand('festivalThemes.calendar');
+      if (pick.id === '__random') return vscode.commands.executeCommand('festivalThemes.surprise');
       await G.update('preview', pick.id || undefined);
       await G.update('autoOff', false);
       await refresh(true);
+    }),
+    vscode.commands.registerCommand('festivalThemes.surprise', async () => {
+      const pool = [...FESTIVALS.map((f) => f.id), ...Object.keys(SEASONS)].filter((id) => id !== G.get('preview') && id !== (current && current.f.id));
+      const id = pool[Math.floor(Math.random() * pool.length)];
+      await G.update('preview', id);
+      await G.update('autoOff', false);
+      await refresh(true);
+      const f = FESTIVALS.find((x) => x.id === id) || SEASONS[id];
+      const again = await vscode.window.showInformationMessage(`🎲 Surprise! Today's theme: ${f.emoji} ${f.name}`, 'Another one', 'Back to automatic');
+      if (again === 'Another one') vscode.commands.executeCommand('festivalThemes.surprise');
+      else if (again === 'Back to automatic') { await G.update('preview', undefined); await refresh(true); }
+    }),
+    vscode.commands.registerCommand('festivalThemes.calendar', async () => {
+      const t = today();
+      const list = upcoming(t, 100);
+      const items = list.map(({ f, day }) => {
+        const n = daysBetween(t, day);
+        return {
+          label: `${f.emoji} ${f.name}`,
+          description: day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }),
+          detail: (n === 0 ? 'Today! ' : n === 1 ? 'Tomorrow · ' : `In ${plural(n)} · `) + (f.custom ? 'your event' : f.greet),
+          id: f.id,
+        };
+      });
+      const pick = await vscode.window.showQuickPick(items, { placeHolder: 'Festival calendar: pick one to preview its theme', matchOnDescription: true });
+      if (!pick) return;
+      await G.update('preview', pick.id);
+      await G.update('autoOff', false);
+      await refresh(true);
+      const back = await vscode.window.showInformationMessage(`Previewing ${pick.label}.`, 'Back to automatic');
+      if (back) { await G.update('preview', undefined); await refresh(true); }
     }),
     vscode.commands.registerCommand('festivalThemes.chooseSeasons', async () => {
       const cur = cfg().get('festivalThemes.seasons', 'auto');
@@ -343,6 +504,47 @@ function activate(context) {
       if (ps && SEASONS[ps]) await G.update('preview', undefined); // drop a season preview from the old set
       await cfg().update('festivalThemes.seasons', pick.id, vscode.ConfigurationTarget.Global);
     }),
+    vscode.commands.registerCommand('festivalThemes.effectAmount', async () => {
+      const cur = cfg().get('festivalThemes.effectAmount', 'normal');
+      const opt = (id, label, description) => ({ id, label: (cur === id ? '$(check) ' : '') + label, description });
+      const pick = await vscode.window.showQuickPick([
+        opt('few', '🌨️ Few', 'half as many snowflakes, petals and sparks'),
+        opt('normal', '❄️ Normal', 'the usual amount'),
+        opt('lots', '🌨️❄️ Lots', 'about 70% more'),
+        opt('__off', effectsOn() ? '🚫 Turn effects off' : '✨ Turn effects on', 'same as clicking the festival in the status bar'),
+      ], { placeHolder: 'How many effects should fall across the editor?' });
+      if (!pick) return;
+      if (pick.id === '__off') return vscode.commands.executeCommand('festivalThemes.toggleEffects');
+      if (!effectsOn()) await G.update('effectsOn', true);
+      await cfg().update('festivalThemes.effectAmount', pick.id, vscode.ConfigurationTarget.Global);
+      updateStatus(); paintAll();
+    }),
+    vscode.commands.registerCommand('festivalThemes.addEvent', async () => {
+      const title = 'Add your own event';
+      const name = await vscode.window.showInputBox({ title, prompt: 'What is the event called?', placeHolder: 'e.g. My Birthday',
+        validateInput: (v) => (v.trim() ? null : 'Please type a name') });
+      if (!name) return;
+      const date = await vscode.window.showInputBox({ title, prompt: 'Which day is it every year? Type month-day.', placeHolder: 'e.g. 07-15 for July 15',
+        validateInput: (v) => (cleanDate(v) ? null : 'Type month-day, for example 07-15 for July 15') });
+      if (!date) return;
+      const emoji = await vscode.window.showInputBox({ title, prompt: 'Pick an emoji for it (Win + . opens the emoji panel)', value: '🎂' });
+      if (emoji === undefined) return;
+      const L = looks();
+      const look = await vscode.window.showQuickPick(
+        Object.entries(L).map(([id, l]) => ({ label: `${l.emoji} ${l.name}`, description: l.theme, id })),
+        { title, placeHolder: 'Which theme and effect should it use?' });
+      if (!look) return;
+      const lead = await vscode.window.showQuickPick([
+        { label: 'Only on the day', n: 0 }, { label: 'From 3 days before', n: 3 }, { label: 'From a week before', n: 7 },
+      ], { title, placeHolder: 'When should the theme start?' });
+      if (!lead) return;
+      const list = cfg().get('festivalThemes.customEvents', []);
+      const ev = { name: name.trim(), date: cleanDate(date), emoji: emoji.trim() || '🎉', look: look.id, daysBefore: lead.n };
+      await cfg().update('festivalThemes.customEvents', [...(Array.isArray(list) ? list : []), ev], vscode.ConfigurationTarget.Global);
+      const open = await vscode.window.showInformationMessage(
+        `${ev.emoji} ${ev.name} added! You can change or remove it in Settings (festivalThemes.customEvents).`, 'Open Settings');
+      if (open) vscode.commands.executeCommand('workbench.action.openSettings', 'festivalThemes.customEvents');
+    }),
     vscode.commands.registerCommand('festivalThemes.stop', async () => {
       await G.update('preview', undefined);
       await G.update('autoOff', true);
@@ -355,13 +557,20 @@ function activate(context) {
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('festivalThemes.themeButton')) showPicker();
       if (e.affectsConfiguration('festivalThemes')) refresh();
-      else if (e.affectsConfiguration('workbench.colorTheme')) { updateStatus(); paintAll(); }
+      else if (e.affectsConfiguration('workbench.colorTheme') || e.affectsConfiguration('workbench.reduceMotion')) { updateStatus(); paintAll(); }
     }),
     vscode.window.onDidChangeWindowState((s) => { if (s.focused) refresh(); }),
     { dispose: () => deco && deco.dispose() }
   );
   const timer = setInterval(() => refresh(), 60 * 60 * 1000);
-  context.subscriptions.push({ dispose: () => clearInterval(timer) });
+  // Every minute: switch right at midnight, and keep the New Year's Eve countdown ticking.
+  let lastDay = today().getTime();
+  const tick = setInterval(() => {
+    const d = today().getTime();
+    if (d !== lastDay) { lastDay = d; if (G.get('autoOff', false)) updateStatus(); else refresh(); }
+    else if (current && !current.season && current.f.id === 'newyear') updateStatus();
+  }, 60 * 1000);
+  context.subscriptions.push({ dispose: () => { clearInterval(timer); clearInterval(tick); } });
   if (G.get('autoOff', false)) updateStatus(); else refresh();
   welcome();
 }
