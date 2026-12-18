@@ -1,0 +1,78 @@
+{
+  "name": "festival-season-themes",
+  "publisher": "festival-themes-dev",
+  "displayName": "Festival & Season Themes",
+  "description": "Your editor dresses up for every festival and season: automatic color themes with snow, fireworks, hearts, lanterns, cherry blossoms and falling leaves. Includes Chinese and Japanese festivals.",
+  "version": "1.5.3",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/Paradisewall006/festival-season-themes.git" },
+  "homepage": "https://github.com/Paradisewall006/festival-season-themes#readme",
+  "bugs": { "url": "https://github.com/Paradisewall006/festival-season-themes/issues" },
+  "icon": "icon.png",
+  "galleryBanner": { "color": "#0f1a14", "theme": "dark" },
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Themes", "Other"],
+  "keywords": ["christmas", "halloween", "new year", "seasons", "snow", "festival", "holiday", "dark theme", "chinese new year", "mid-autumn", "hanami", "fireworks", "japan"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "commands": [
+      { "command": "festivalThemes.pick", "title": "Pick a Theme", "category": "Festival Themes" },
+      { "command": "festivalThemes.chooseSeasons", "title": "Choose Seasons (Northern / Southern Hemisphere)", "category": "Festival Themes" },
+      { "command": "festivalThemes.toggleEffects", "title": "Toggle Effects", "category": "Festival Themes" },
+      { "command": "festivalThemes.stop", "title": "Stop Automatic Themes", "category": "Festival Themes" }
+    ],
+    "configuration": {
+      "title": "Festival & Season Themes",
+      "properties": {
+        "festivalThemes.seasons": {
+          "type": "string",
+          "enum": ["auto", "north", "south", "off"],
+          "enumDescriptions": [
+            "Northern or southern hemisphere, detected from your time zone",
+            "Northern hemisphere: spring (Mar 1), summer (Jun 1), autumn (Sep 1), winter (Dec 1)",
+            "Southern hemisphere: autumn (Mar 1), winter (Jun 1), spring (Sep 1), summer (Dec 1)",
+            "No season themes: use your normal theme when no festival is on"
+          ],
+          "default": "auto",
+          "description": "Which seasons to follow when no festival is on."
+        },
+        "festivalThemes.themeButton": { "type": "boolean", "default": true, "description": "Show a small 🎨 button in the status bar that opens the theme picker." },
+        "festivalThemes.windowTitle": { "type": "boolean", "default": false, "description": "Show the current festival or season emoji in the window title." },
+        "festivalThemes.festivals.newyear": { "type": "boolean", "default": true, "description": "🎆 New Year (Dec 27 – Jan 3)" },
+        "festivalThemes.festivals.cny": { "type": "boolean", "default": true, "description": "🧧 Chinese New Year (about a week around the day)" },
+        "festivalThemes.festivals.lantern": { "type": "boolean", "default": true, "description": "🏮 Lantern Festival, China (15th day of Chinese New Year)" },
+        "festivalThemes.festivals.valentine": { "type": "boolean", "default": true, "description": "💖 Valentine's Day (Feb 10 – 15)" },
+        "festivalThemes.festivals.hanami": { "type": "boolean", "default": true, "description": "🌸 Hanami, Japanese cherry blossom season (Mar 23 – Apr 7)" },
+        "festivalThemes.festivals.songkran": { "type": "boolean", "default": true, "description": "💦 Songkran, Thai New Year (Apr 10 – 16)" },
+        "festivalThemes.festivals.dragonboat": { "type": "boolean", "default": true, "description": "🐉 Dragon Boat Festival, China (5th day of the 5th lunar month)" },
+        "festivalThemes.festivals.tanabata": { "type": "boolean", "default": true, "description": "🎋 Tanabata, Japanese star festival (Jul 4 – 8)" },
+        "festivalThemes.festivals.hanabi": { "type": "boolean", "default": true, "description": "🎇 Hanabi, Japanese summer fireworks (mid-July – mid-August, counting down to the Sumida River Fireworks)" },
+        "festivalThemes.festivals.midautumn": { "type": "boolean", "default": true, "description": "🥮 Mid-Autumn Festival, China (15th day of the 8th lunar month)" },
+        "festivalThemes.festivals.loykrathong": { "type": "boolean", "default": true, "description": "🪷 Loy Krathong, Thai festival of lights (3 days before to 1 day after)" },
+        "festivalThemes.festivals.halloween": { "type": "boolean", "default": true, "description": "🎃 Halloween (Oct 24 – Nov 1)" },
+        "festivalThemes.festivals.christmas": { "type": "boolean", "default": true, "description": "🎄 Christmas (Dec 1 – 26)" }
+      }
+    },
+    "themes": [
+      { "label": "Festival: New Year", "uiTheme": "vs-dark", "path": "./themes/newyear.json" },
+      { "label": "Festival: Chinese New Year", "uiTheme": "vs-dark", "path": "./themes/cny.json" },
+      { "label": "Festival: Lantern Festival", "uiTheme": "vs-dark", "path": "./themes/lantern.json" },
+      { "label": "Festival: Valentine", "uiTheme": "vs-dark", "path": "./themes/valentine.json" },
+      { "label": "Festival: Hanami", "uiTheme": "vs-dark", "path": "./themes/hanami.json" },
+      { "label": "Festival: Songkran", "uiTheme": "vs-dark", "path": "./themes/songkran.json" },
+      { "label": "Festival: Dragon Boat", "uiTheme": "vs-dark", "path": "./themes/dragonboat.json" },
+      { "label": "Festival: Tanabata", "uiTheme": "vs-dark", "path": "./themes/tanabata.json" },
+      { "label": "Festival: Hanabi", "uiTheme": "vs-dark", "path": "./themes/hanabi.json" },
+      { "label": "Festival: Mid-Autumn", "uiTheme": "vs-dark", "path": "./themes/midautumn.json" },
+      { "label": "Festival: Halloween", "uiTheme": "vs-dark", "path": "./themes/halloween.json" },
+      { "label": "Festival: Loy Krathong", "uiTheme": "vs-dark", "path": "./themes/loykrathong.json" },
+      { "label": "Festival: Christmas", "uiTheme": "vs-dark", "path": "./themes/christmas.json" },
+      { "label": "Season: Spring", "uiTheme": "vs-dark", "path": "./themes/spring.json" },
+      { "label": "Season: Summer", "uiTheme": "vs-dark", "path": "./themes/summer.json" },
+      { "label": "Season: Autumn", "uiTheme": "vs-dark", "path": "./themes/autumn.json" },
+      { "label": "Season: Winter", "uiTheme": "vs-dark", "path": "./themes/winter.json" }
+    ]
+  }
+}
